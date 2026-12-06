@@ -1,0 +1,81 @@
+/* ==========================================================================
+   McNerds Aurora — Admin & Customizer Stylesheet
+   ========================================================================== */
+
+.aurora-admin-banner {
+  background: var(--aurora-surface);
+  border: 1px solid var(--aurora-border);
+  border-radius: var(--aurora-radius-card);
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.aurora-customizer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 991.98px) {
+  .aurora-customizer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.aurora-preview-card {
+  position: sticky;
+  top: 76px;
+}
+
+.aurora-preview-stage {
+  border-radius: var(--aurora-radius-card);
+  border: 1px solid var(--aurora-border-strong);
+  padding: 1.25rem;
+  background-color: var(--aurora-canvas);
+  background-image:
+    radial-gradient(360px 220px at 15% 0%, var(--aurora-canvas-glow-1), transparent 65%),
+    radial-gradient(320px 200px at 90% 10%, var(--aurora-canvas-glow-2), transparent 60%);
+}
+
+.aurora-preview-glass {
+  background: var(--aurora-surface);
+  backdrop-filter: blur(var(--aurora-blur));
+  -webkit-backdrop-filter: blur(var(--aurora-blur));
+  border: 1px solid var(--aurora-border);
+  border-radius: var(--aurora-radius-card);
+  padding: 1rem;
+}
+
+.aurora-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.aurora-swatch-row input[type="color"] {
+  width: 44px;
+  height: 38px;
+  padding: 2px;
+  border-radius: var(--aurora-radius-control);
+  border: 1px solid var(--aurora-border);
+  background: var(--aurora-surface-subtle);
+  cursor: pointer;
+}
+
+.nav-tabs .nav-link {
+  color: var(--aurora-text-muted);
+  border-radius: var(--aurora-radius-control) var(--aurora-radius-control) 0 0;
+  border-color: transparent;
+}
+
+.nav-tabs .nav-link.active {
+  background: var(--aurora-surface-elevated) !important;
+  border-color: var(--aurora-border) var(--aurora-border) transparent !important;
+  color: var(--aurora-text) !important;
+}

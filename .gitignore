@@ -1,0 +1,23 @@
+# Agent & workspace tooling
+.agents/
+.gemini/
+.claude/
+.cursor/
+.codex/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+PRODUCT.md
+DESIGN.md
+
+# Local reference scrapes & logs
+scraped-cgtheme/
+*.log
+
+# Runtime uploads
+public/themes/aurora/uploads/*
+!public/themes/aurora/uploads/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db

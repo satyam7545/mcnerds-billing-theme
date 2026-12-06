@@ -1,0 +1,7 @@
+{
+  "name": "aurora",
+  "display_name": "McNerds Aurora",
+  "version": "1.0.0",
+  "parent": "default",
+  "description": "McNerds Aurora glassmorphic dark-default theme with light mode toggle and JSON-backed Admin Appearance Customizer."
+}

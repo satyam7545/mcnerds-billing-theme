@@ -1108,3 +1108,374 @@ body.register-page {
     font-weight: 600;
   }
 }
+
+/* ==========================================================================
+   McNerds Aurora — Global AdminLTE / Plugin Consistency Overrides
+   ========================================================================== */
+
+/* 1. Deep #090817 Canvas & AdminLTE .dark-mode Specificity Fixes */
+html,
+body,
+body.dark-mode {
+  background-color: var(--aurora-canvas) !important;
+  color: var(--aurora-text) !important;
+}
+
+body,
+body.dark-mode {
+  background-image:
+    radial-gradient(880px 500px at 14% -6%, rgba(124, 58, 237, 0.14), transparent 62%),
+    radial-gradient(720px 440px at 88% 4%, rgba(34, 211, 238, 0.06), transparent 60%) !important;
+  background-attachment: fixed !important;
+}
+
+body.dark-mode .wrapper,
+body.dark-mode .content-wrapper,
+html[data-aurora-theme="light"] .wrapper,
+html[data-aurora-theme="light"] .content-wrapper {
+  background-color: transparent !important;
+  background: transparent !important;
+  color: var(--aurora-text) !important;
+}
+
+body.dark-mode .main-header.navbar,
+body.dark-mode .main-sidebar,
+body.dark-mode .main-footer {
+  background-color: var(--aurora-surface) !important;
+}
+
+.sidebar {
+  scrollbar-width: thin;
+}
+
+/* 2. Hardcoded AdminLTE Cards, Boxes, Callouts & Alerts */
+body.dark-mode .card,
+body.dark-mode .info-box,
+body.dark-mode .small-box,
+body.dark-mode .callout,
+.small-box.bg-dark,
+.card.bg-dark,
+.bg-dark {
+  background: var(--aurora-surface) !important;
+  background-color: var(--aurora-surface) !important;
+  border: 1px solid var(--aurora-border) !important;
+  border-radius: var(--aurora-radius-card) !important;
+  color: var(--aurora-text) !important;
+}
+
+.card-outline.card-primary {
+  border-top: 2px solid var(--aurora-accent) !important;
+}
+
+.card-primary:not(.card-outline) > .card-header,
+.card-info:not(.card-outline) > .card-header,
+.card-secondary:not(.card-outline) > .card-header,
+.card-dark:not(.card-outline) > .card-header {
+  background: var(--aurora-surface-subtle) !important;
+  color: var(--aurora-text) !important;
+  border-bottom: 1px solid var(--aurora-border) !important;
+}
+
+.callout {
+  border-left-width: 3px !important;
+}
+
+.callout-danger,
+.alert-danger {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.34) !important;
+  color: var(--aurora-text) !important;
+  border-radius: var(--aurora-radius-control) !important;
+}
+
+.callout-warning,
+.alert-warning {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border: 1px solid rgba(245, 158, 11, 0.34) !important;
+  color: var(--aurora-text) !important;
+  border-radius: var(--aurora-radius-control) !important;
+}
+
+.callout-info,
+.alert-info {
+  background: rgba(34, 211, 238, 0.10) !important;
+  border: 1px solid rgba(34, 211, 238, 0.30) !important;
+  color: var(--aurora-text) !important;
+  border-radius: var(--aurora-radius-control) !important;
+}
+
+.callout-success,
+.alert-success {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border: 1px solid rgba(16, 185, 129, 0.32) !important;
+  color: var(--aurora-text) !important;
+  border-radius: var(--aurora-radius-control) !important;
+}
+
+.alert-secondary {
+  background: var(--aurora-surface-subtle) !important;
+  border: 1px solid var(--aurora-border) !important;
+  color: var(--aurora-text) !important;
+  border-radius: var(--aurora-radius-control) !important;
+}
+
+/* 3. Badges & Buttons Consistency */
+.badge {
+  border-radius: 999px;
+  font-weight: 600;
+  padding: 0.32em 0.68em;
+}
+
+.badge-info {
+  background: rgba(34, 211, 238, 0.16) !important;
+  color: var(--aurora-accent) !important;
+  border: 1px solid rgba(34, 211, 238, 0.32);
+}
+
+.badge-primary {
+  background: var(--aurora-primary-gradient) !important;
+  color: #ffffff !important;
+}
+
+.badge-secondary {
+  background: var(--aurora-surface-subtle) !important;
+  color: var(--aurora-text-secondary) !important;
+  border: 1px solid var(--aurora-border);
+}
+
+.badge-success {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #34D399 !important;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+}
+
+.badge-warning {
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #FBBF24 !important;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+}
+
+.badge-danger {
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #F87171 !important;
+  border: 1px solid rgba(239, 68, 68, 0.32);
+}
+
+.btn-info {
+  background: rgba(34, 211, 238, 0.16) !important;
+  border: 1px solid rgba(34, 211, 238, 0.36) !important;
+  color: var(--aurora-accent) !important;
+}
+
+.btn-info:hover,
+.btn-info:focus {
+  background: rgba(34, 211, 238, 0.26) !important;
+  color: var(--aurora-text) !important;
+}
+
+/* 4. List Groups, Breadcrumbs, Dividers & Text */
+.list-group-item {
+  background: transparent !important;
+  border-color: var(--aurora-border) !important;
+  color: var(--aurora-text) !important;
+}
+
+.breadcrumb {
+  background: transparent !important;
+}
+
+.breadcrumb-item.active,
+.breadcrumb-item + .breadcrumb-item::before {
+  color: var(--aurora-text-muted) !important;
+}
+
+hr {
+  border-top: 1px solid var(--aurora-border) !important;
+  background-color: transparent !important;
+}
+
+body.dark-mode .text-gray-400,
+body.dark-mode .text-gray-500,
+body.dark-mode .text-gray-600 {
+  color: var(--aurora-text-muted) !important;
+}
+
+/* 5. Form Controls, Custom Switches & File Inputs */
+body.dark-mode .form-control,
+body.dark-mode .custom-select,
+body.dark-mode select.form-control {
+  background-color: var(--aurora-surface-subtle) !important;
+  border-color: var(--aurora-border) !important;
+  color: var(--aurora-text) !important;
+}
+
+body.dark-mode .form-control:focus,
+body.dark-mode .custom-select:focus,
+body.dark-mode select.form-control:focus {
+  background-color: var(--aurora-surface-elevated) !important;
+  border-color: var(--aurora-accent) !important;
+  box-shadow: var(--aurora-focus-ring) !important;
+}
+
+.custom-control-label::before {
+  background-color: var(--aurora-surface-subtle) !important;
+  border-color: var(--aurora-border-strong) !important;
+}
+
+.custom-control-input:checked ~ .custom-control-label::before {
+  background: var(--aurora-primary-gradient) !important;
+  border-color: transparent !important;
+}
+
+.custom-file-label {
+  background-color: var(--aurora-surface-subtle) !important;
+  border-color: var(--aurora-border) !important;
+  border-radius: var(--aurora-radius-control) !important;
+  color: var(--aurora-text-secondary) !important;
+}
+
+.custom-file-label::after {
+  background-color: var(--aurora-surface-elevated) !important;
+  border-left-color: var(--aurora-border) !important;
+  color: var(--aurora-text) !important;
+  border-radius: 0 var(--aurora-radius-control) var(--aurora-radius-control) 0 !important;
+}
+
+/* 6. DataTables */
+.dataTables_wrapper .dataTables_length select,
+.dataTables_wrapper .dataTables_filter input {
+  background-color: var(--aurora-surface-subtle) !important;
+  border: 1px solid var(--aurora-border) !important;
+  border-radius: var(--aurora-radius-control) !important;
+  color: var(--aurora-text) !important;
+  padding: 4px 10px;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+  color: var(--aurora-text-muted) !important;
+}
+
+table.dataTable tbody tr {
+  background-color: transparent !important;
+}
+
+table.dataTable.table-striped tbody tr:nth-of-type(odd) {
+  background-color: var(--aurora-surface-subtle) !important;
+}
+
+div.dataTables_processing {
+  background: var(--aurora-surface-elevated) !important;
+  border: 1px solid var(--aurora-border-strong) !important;
+  border-radius: var(--aurora-radius-control) !important;
+  color: var(--aurora-text) !important;
+}
+
+/* 7. Select2 */
+.select2-container--default .select2-selection--single .select2-selection__rendered,
+.select2-container--default .select2-selection--multiple .select2-selection__rendered {
+  color: var(--aurora-text) !important;
+}
+
+.select2-container--default .select2-results__option {
+  color: var(--aurora-text-secondary) !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected],
+.select2-container--default .select2-results__option[aria-selected="true"] {
+  background: var(--aurora-primary-gradient) !important;
+  color: #ffffff !important;
+}
+
+.select2-container--default .select2-search--dropdown .select2-search__field {
+  background: var(--aurora-surface-subtle) !important;
+  border: 1px solid var(--aurora-border) !important;
+  border-radius: var(--aurora-radius-control) !important;
+  color: var(--aurora-text) !important;
+}
+
+/* 8. Summernote */
+.note-editor.note-frame {
+  border: 1px solid var(--aurora-border) !important;
+  border-radius: var(--aurora-radius-card) !important;
+  background: var(--aurora-surface) !important;
+  overflow: hidden;
+}
+
+.note-editor.note-frame .note-toolbar {
+  background: var(--aurora-surface-subtle) !important;
+  border-bottom: 1px solid var(--aurora-border) !important;
+}
+
+.note-editor.note-frame .note-btn {
+  background: var(--aurora-surface-elevated) !important;
+  border-color: var(--aurora-border) !important;
+  color: var(--aurora-text-secondary) !important;
+}
+
+.note-editor.note-frame .note-editing-area .note-editable {
+  background: transparent !important;
+  color: var(--aurora-text) !important;
+}
+
+.note-editor.note-frame .note-statusbar {
+  background: var(--aurora-surface-subtle) !important;
+  border-top: 1px solid var(--aurora-border) !important;
+}
+
+/* 9. SweetAlert2 */
+.swal2-title,
+.swal2-html-container {
+  color: var(--aurora-text) !important;
+}
+
+.swal2-confirm {
+  background: var(--aurora-primary-gradient) !important;
+  border-radius: var(--aurora-radius-control) !important;
+}
+
+.swal2-cancel {
+  background: var(--aurora-surface-subtle) !important;
+  border: 1px solid var(--aurora-border-strong) !important;
+  color: var(--aurora-text) !important;
+  border-radius: var(--aurora-radius-control) !important;
+}
+
+/* 10. .btn-dark, .nav-pills, and .info-box-icon consistency */
+.btn-dark {
+  background: var(--aurora-surface-subtle) !important;
+  border: 1px solid var(--aurora-border-strong) !important;
+  color: var(--aurora-text) !important;
+}
+
+.btn-dark:hover,
+.btn-dark:focus {
+  background: var(--aurora-surface-elevated) !important;
+  border-color: var(--aurora-accent) !important;
+  color: var(--aurora-text) !important;
+}
+
+.nav-pills .nav-link {
+  color: var(--aurora-text-secondary);
+  border-radius: var(--aurora-radius-control);
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+  background: var(--aurora-primary-gradient) !important;
+  color: #ffffff !important;
+}
+
+.info-box .info-box-icon.bg-info,
+.info-box .info-box-icon.bg-primary,
+.info-box .info-box-icon.bg-secondary {
+  background: var(--aurora-primary-gradient) !important;
+  color: #ffffff !important;
+}
+
+.bg-white,
+.bg-light {
+  background-color: var(--aurora-surface) !important;
+  color: var(--aurora-text) !important;
+}

@@ -33,6 +33,57 @@
                 </div>
             @endif
 
+            <!-- Hero Welcome Banner -->
+            <div class="aurora-hero-banner mb-4">
+                <div class="aurora-hero-banner__content">
+                    <h2 class="aurora-hero-banner__title">{{ __('Welcome back, :name', ['name' => Auth::user()->name]) }}</h2>
+                    <p class="aurora-hero-banner__sub">{{ __('Your servers, balance, and support in one place.') }}</p>
+                    <div class="aurora-hero-banner__actions">
+                        @if (Auth::user()->servers()->count() < Auth::user()->server_limit)
+                            <a href="{{ route('servers.create') }}" class="btn btn-primary">
+                                <i class="fas fa-plus mr-2"></i>{{ __('Create a server') }}
+                            </a>
+                        @else
+                            <a href="{{ route('servers.index') }}" class="btn btn-primary">
+                                <i class="fas fa-server mr-2"></i>{{ __('Manage servers') }}
+                            </a>
+                        @endif
+                        @if (config('app.env') == 'local' || $general_settings->store_enabled)
+                            <a href="{{ route('store.index') }}" class="btn btn-secondary">
+                                <i class="fas fa-coins mr-2"></i>{{ __('Top up balance') }}
+                            </a>
+                        @endif
+                    </div>
+                </div>
+                <div class="aurora-hero-banner__art" aria-hidden="true">
+                    <svg viewBox="0 0 260 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="auroraOrb" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.95"/>
+                                <stop offset="65%" stop-color="#7C3AED" stop-opacity="0.85"/>
+                                <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="auroraSlab" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#231E49"/>
+                                <stop offset="100%" stop-color="#110E28"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="148" cy="86" rx="98" ry="44" stroke="rgba(138, 133, 181, 0.22)" stroke-width="1"/>
+                        <ellipse cx="148" cy="86" rx="68" ry="30" stroke="rgba(34, 211, 238, 0.22)" stroke-width="1"/>
+                        <circle cx="52" cy="84" r="3" fill="#22D3EE"/>
+                        <circle cx="242" cy="90" r="3.5" fill="#7C3AED"/>
+                        <circle cx="170" cy="48" r="24" fill="url(#auroraOrb)"/>
+                        <circle cx="170" cy="48" r="15" fill="#22D3EE" fill-opacity="0.22" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="1"/>
+                        <path d="M96 98L148 76L200 98L148 120L96 98Z" fill="url(#auroraSlab)" stroke="rgba(138, 133, 181, 0.28)" stroke-width="1"/>
+                        <path d="M96 98L148 120V132L96 110V98Z" fill="#0B091D" stroke="rgba(138, 133, 181, 0.18)" stroke-width="1"/>
+                        <path d="M200 98L148 120V132L200 110V98Z" fill="#151234" stroke="rgba(138, 133, 181, 0.24)" stroke-width="1"/>
+                        <path d="M96 116L148 138L200 116L148 152L96 116Z" fill="url(#auroraSlab)" stroke="rgba(138, 133, 181, 0.24)" stroke-width="1"/>
+                        <circle cx="164" cy="118" r="2" fill="#10B981"/>
+                        <circle cx="172" cy="115" r="2" fill="#22D3EE"/>
+                    </svg>
+                </div>
+            </div>
+
             <!-- 4-Card Metric Grid -->
             <div class="aurora-metrics-grid">
                 <div class="aurora-metric-card">
@@ -64,6 +115,73 @@
                     @endif
                 </div>
             </div>
+
+            <!-- Your Servers Live Preview -->
+            @php($homeServers = \App\Support\AuroraTheme::homeServers(Auth::user()))
+            <div class="aurora-section-head">
+                <div class="aurora-section-head__title">
+                    <span>{{ __('Your servers') }}</span>
+                    <span class="aurora-count-pill">{{ Auth::user()->servers()->count() }}</span>
+                </div>
+                <a href="{{ route('servers.index') }}" class="aurora-section-head__link">
+                    {{ __('Manage all') }} <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+
+            @if ($homeServers->count())
+                <div class="aurora-home-servers-grid mb-4">
+                    @foreach ($homeServers as $server)
+                        @php($prod = $server->product)
+                        <div class="card aurora-server-preview mb-0">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3" style="gap: 10px;">
+                                    <div class="min-w-0">
+                                        <a href="{{ route('servers.show', ['server' => $server->id]) }}" class="aurora-server-preview__name text-truncate d-block">
+                                            {{ $server->name }}
+                                        </a>
+                                        <div class="small text-muted text-truncate">{{ $prod ? $prod->name : __('Custom Server') }}</div>
+                                    </div>
+                                    @if ($server->suspended)
+                                        <span class="badge badge-danger"><span class="aurora-status-dot aurora-status-dot--danger"></span>{{ __('Suspended') }}</span>
+                                    @else
+                                        <span class="badge badge-success"><span class="aurora-status-dot aurora-status-dot--success"></span>{{ __('Active') }}</span>
+                                    @endif
+                                </div>
+
+                                <div class="aurora-resource-list">
+                                    <div class="aurora-resource-row">
+                                        <span class="aurora-resource-row__label">{{ __('CPU') }}</span>
+                                        <div class="aurora-resource-bar"><span style="width: {{ min(100, max(20, (int) (($prod->cpu ?? 100) / 4))) }}%;"></span></div>
+                                        <span class="aurora-resource-row__val tabular-nums">{{ $prod ? $prod->cpu . '%' : '—' }}</span>
+                                    </div>
+                                    <div class="aurora-resource-row">
+                                        <span class="aurora-resource-row__label">{{ __('RAM') }}</span>
+                                        <div class="aurora-resource-bar"><span style="width: {{ min(100, max(22, (int) (($prod->memory ?? 1024) / 82))) }}%;"></span></div>
+                                        <span class="aurora-resource-row__val tabular-nums">{{ $prod ? $prod->memory . ' MB' : '—' }}</span>
+                                    </div>
+                                    <div class="aurora-resource-row">
+                                        <span class="aurora-resource-row__label">{{ __('Disk') }}</span>
+                                        <div class="aurora-resource-bar"><span style="width: {{ min(100, max(25, (int) (($prod->disk ?? 5120) / 200))) }}%;"></span></div>
+                                        <span class="aurora-resource-row__val tabular-nums">{{ $prod ? $prod->disk . ' MB' : '—' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="card mb-4">
+                    <div class="card-body d-flex flex-wrap justify-content-between align-items-center" style="gap: 12px;">
+                        <div>
+                            <div class="font-weight-bold mb-1">{{ __('No servers deployed yet') }}</div>
+                            <div class="small text-muted">{{ __('Launch your first server in seconds using your available credits.') }}</div>
+                        </div>
+                        <a href="{{ route('servers.create') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus mr-2"></i>{{ __('Create a server') }}
+                        </a>
+                    </div>
+                </div>
+            @endif
 
             <div class="row">
                 <div class="col-lg-7">

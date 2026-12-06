@@ -93,4 +93,13 @@ class AuroraTheme
 
         return $items;
     }
+
+    public static function homeServers($user, int $limit = 3)
+    {
+        if (!$user) {
+            return collect();
+        }
+
+        return $user->servers()->with('product')->latest()->take($limit)->get();
+    }
 }

@@ -71,8 +71,8 @@
                 </li>
             @endif
             <li class="nav-item d-none d-sm-inline-block">
-                <a href="{{ route('home') }}" class="nav-link">
-                    <i class="mr-2 fas fa-home"></i>{{ __('Home') }}
+                <a href="{{ route('home') }}" class="nav-link @if (Request::routeIs('home')) active @endif">
+                    <i class="mr-1 fas fa-home"></i>{{ __('Home') }}
                 </a>
             </li>
             @foreach ($useful_links as $link)
@@ -100,7 +100,7 @@
             @endcanany
         </div>
 
-        <ul class="ml-auto navbar-nav align-items-center" style="gap: 8px;">
+        <ul class="ml-auto navbar-nav align-items-center aurora-navbar-cluster">
             @if (!empty($auroraSettings['enable_command_palette']))
                 <li class="nav-item d-none d-sm-inline-block">
                     <button type="button" class="aurora-cmdk-trigger" data-aurora-cmdk-open aria-label="Open command palette">
@@ -110,17 +110,13 @@
                     </button>
                 </li>
             @endif
-            <li class="nav-item">
-                <button type="button" class="aurora-theme-toggle" data-aurora-theme-toggle aria-label="Toggle color mode">
-                    <i class="fas fa-sun"></i>
-                </button>
-            </li>
 
             <li class="nav-item dropdown">
-                <a class="px-2 nav-link aurora-credits-pill" href="#" id="creditsDropdown" role="button" data-toggle="dropdown"
+                <a class="nav-link aurora-credits-pill" href="#" id="creditsDropdown" role="button" data-toggle="dropdown"
                    aria-haspopup="true" aria-expanded="false">
                     <i class="fas fa-coins text-info"></i>
                     <span>{{ Currency::formatForDisplay(Auth::user()->credits) }}</span>
+                    <span class="aurora-credits-pill__unit d-none d-md-inline">{{ $general_settings->credits_display_name }}</span>
                 </a>
                 <div class="shadow dropdown-menu dropdown-menu-right animated--grow-in" aria-labelledby="creditsDropdown">
                     <a class="dropdown-item" href="{{ route('store.index') }}">
@@ -135,16 +131,29 @@
                 </div>
             </li>
 
-            <li class="nav-item dropdown no-arrow">
-                <a class="px-2 nav-link dropdown-toggle no-arrow d-flex align-items-center" href="#" id="userDropdown" role="button"
-                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    <span class="mr-2 d-none d-md-inline small">{{ Auth::user()->name }}</span>
-                    <img width="30" height="30" class="rounded-circle position-relative"
-                         src="{{ Auth::user()->getAvatar() }}" alt="{{ Auth::user()->name }}">
+            <li class="nav-item">
+                <button type="button" class="aurora-icon-btn aurora-theme-toggle" data-aurora-theme-toggle aria-label="Toggle color mode">
+                    <i class="fas fa-sun"></i>
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <a href="{{ route('notifications.index') }}" class="aurora-icon-btn position-relative" aria-label="{{ __('Notifications') }}">
+                    <i class="fas fa-bell"></i>
                     @if (Auth::user()->unreadNotifications->count() != 0)
-                        <span class="badge badge-warning navbar-badge position-absolute" style="top: 2px; right: 2px;">
-                            {{ Auth::user()->unreadNotifications->count() }}
-                        </span>
+                        <span class="aurora-notif-dot" aria-hidden="true"></span>
+                    @endif
+                </a>
+            </li>
+
+            <li class="nav-item dropdown no-arrow">
+                <a class="nav-link dropdown-toggle no-arrow aurora-user-pill" href="#" id="userDropdown" role="button"
+                   data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <img width="26" height="26" class="rounded-circle"
+                         src="{{ Auth::user()->getAvatar() }}" alt="{{ Auth::user()->name }}">
+                    <span class="d-none d-md-inline aurora-user-pill__name">{{ Auth::user()->name }}</span>
+                    @if (Auth::user()->unreadNotifications->count() != 0)
+                        <span class="aurora-user-pill__count">{{ Auth::user()->unreadNotifications->count() }}</span>
                     @endif
                 </a>
                 <div class="shadow dropdown-menu dropdown-menu-right animated--grow-in" aria-labelledby="userDropdown">

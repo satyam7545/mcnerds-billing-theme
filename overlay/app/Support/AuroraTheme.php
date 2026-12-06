@@ -29,21 +29,81 @@ class AuroraTheme
         ];
     }
 
+    public static function sanitizeHex(?string $value, string $fallback): string
+    {
+        $value = is_string($value) ? trim($value) : '';
+
+        return preg_match('/^#[0-9A-Fa-f]{6}$/', $value) === 1 ? strtoupper($value) : $fallback;
+    }
+
+    public static function safeUrl(?string $url): string
+    {
+        $url = is_string($url) ? trim($url) : '';
+        if ($url === '' || preg_match('/[\x00-\x1F\x7F"\'<>()\\\\]/', $url) === 1) {
+            return '';
+        }
+
+        if (str_starts_with($url, '/') && !str_starts_with($url, '//')) {
+            return $url;
+        }
+
+        if (filter_var($url, FILTER_VALIDATE_URL) !== false) {
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+            if (in_array($scheme, ['http', 'https'], true)) {
+                return $url;
+            }
+        }
+
+        return '';
+    }
+
+    public static function sanitizeCss(?string $css): string
+    {
+        if (!is_string($css) || $css === '') {
+            return '';
+        }
+
+        $clean = str_replace("\0", '', $css);
+        $clean = preg_replace('/<\s*\/?\s*style\b[^>]*>/i', '', $clean) ?? '';
+        $clean = preg_replace('/@import\b[^;]*;?/i', '', $clean) ?? '';
+        $clean = preg_replace('/expression\s*\(/i', '', $clean) ?? '';
+
+        return substr(trim($clean), 0, 12000);
+    }
+
     public static function get(): array
     {
-        $settings = self::defaults();
+        $defaults = self::defaults();
+        $settings = $defaults;
         $path = storage_path('app/aurora-theme.json');
 
         if (File::exists($path)) {
             $decoded = json_decode(File::get($path), true);
             if (is_array($decoded)) {
-                foreach ($decoded as $key => $value) {
+                foreach (array_intersect_key($decoded, $defaults) as $key => $value) {
                     if ($value !== null && $value !== '') {
                         $settings[$key] = $value;
                     }
                 }
             }
         }
+
+        $settings['brand_name'] = is_string($settings['brand_name']) ? substr(trim($settings['brand_name']), 0, 64) : $defaults['brand_name'];
+        $settings['default_mode'] = in_array($settings['default_mode'] ?? 'dark', ['dark', 'light'], true) ? $settings['default_mode'] : 'dark';
+        $settings['layout_mode'] = in_array($settings['layout_mode'] ?? 'sidebar', ['sidebar', 'topnav', 'dock'], true) ? $settings['layout_mode'] : 'sidebar';
+        $settings['auth_layout'] = in_array($settings['auth_layout'] ?? 'split', ['split', 'centered', 'background'], true) ? $settings['auth_layout'] : 'split';
+        $settings['auth_headline'] = is_string($settings['auth_headline']) ? substr(trim($settings['auth_headline']), 0, 140) : $defaults['auth_headline'];
+        $settings['auth_subtitle'] = is_string($settings['auth_subtitle']) ? substr(trim($settings['auth_subtitle']), 0, 240) : $defaults['auth_subtitle'];
+        $settings['footer_text'] = is_string($settings['footer_text']) ? substr(trim($settings['footer_text']), 0, 200) : '';
+        $settings['primary_start'] = self::sanitizeHex(is_string($settings['primary_start']) ? $settings['primary_start'] : null, $defaults['primary_start']);
+        $settings['primary_end'] = self::sanitizeHex(is_string($settings['primary_end']) ? $settings['primary_end'] : null, $defaults['primary_end']);
+        $settings['accent_color'] = self::sanitizeHex(is_string($settings['accent_color']) ? $settings['accent_color'] : null, $defaults['accent_color']);
+        $settings['glass_blur'] = max(0, min(40, (int) ($settings['glass_blur'] ?? 18)));
+        $settings['enable_command_palette'] = (bool) ($settings['enable_command_palette'] ?? true);
+        $settings['logo_url'] = self::safeUrl(is_string($settings['logo_url']) ? $settings['logo_url'] : '');
+        $settings['favicon_url'] = self::safeUrl(is_string($settings['favicon_url']) ? $settings['favicon_url'] : '');
+        $settings['auth_background_url'] = self::safeUrl(is_string($settings['auth_background_url']) ? $settings['auth_background_url'] : '');
+        $settings['custom_css'] = self::sanitizeCss(is_string($settings['custom_css']) ? $settings['custom_css'] : '');
 
         $settings['resolved_logo'] = $settings['logo_url'] !== ''
             ? $settings['logo_url']
@@ -57,9 +117,7 @@ class AuroraTheme
             ? $settings['favicon_url']
             : (Storage::disk('public')->exists('favicon.ico') ? asset('storage/favicon.ico') : asset('favicon.ico'));
 
-        $settings['resolved_layout'] = in_array($settings['layout_mode'] ?? 'sidebar', ['sidebar', 'topnav', 'dock'], true)
-            ? $settings['layout_mode']
-            : 'sidebar';
+        $settings['resolved_layout'] = $settings['layout_mode'];
 
         return $settings;
     }

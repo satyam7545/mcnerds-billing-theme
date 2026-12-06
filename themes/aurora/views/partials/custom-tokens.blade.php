@@ -30,6 +30,6 @@ body.register-page {
 }
 @endif
 @if (!empty($auroraSettings['custom_css']))
-{!! strip_tags($auroraSettings['custom_css']) !!}
+{!! \App\Support\AuroraTheme::sanitizeCss($auroraSettings['custom_css']) !!}
 @endif
 </style>

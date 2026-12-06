@@ -8,11 +8,15 @@ use App\Support\AuroraTheme;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuroraCustomizerController extends Controller
 {
+    private const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+    private const FAVICON_EXTENSIONS = ['ico', 'png'];
+
     private function configPath(): string
     {
         return storage_path('app/aurora-theme.json');
@@ -24,19 +28,9 @@ class AuroraCustomizerController extends Controller
         abort_unless($user && $user->canAny(PermissionGroups::SETTINGS_PERMISSIONS), 403);
     }
 
-    public function index(): View
+    private function baseRules(): array
     {
-        $this->authorizeSettings();
-        $settings = AuroraTheme::get();
-
-        return view('admin.aurora.index', compact('settings'));
-    }
-
-    public function update(Request $request): RedirectResponse
-    {
-        $this->authorizeSettings();
-
-        $validated = $request->validate([
+        return [
             'brand_name' => ['required', 'string', 'max:64'],
             'default_mode' => ['required', 'in:dark,light'],
             'layout_mode' => ['required', 'in:sidebar,topnav,dock'],
@@ -53,40 +47,27 @@ class AuroraCustomizerController extends Controller
             'logo_url' => ['nullable', 'string', 'max:500'],
             'favicon_url' => ['nullable', 'string', 'max:500'],
             'auth_background_url' => ['nullable', 'string', 'max:500'],
-            'logo_file' => ['nullable', 'image', 'max:4096'],
-            'favicon_file' => ['nullable', 'file', 'mimes:ico,png,svg', 'max:1024'],
-            'auth_bg_file' => ['nullable', 'image', 'max:6144'],
-        ]);
+        ];
+    }
 
-        $current = AuroraTheme::get();
-        $uploadDir = public_path('themes/aurora/uploads');
-        File::ensureDirectoryExists($uploadDir);
-
-        $logoUrl = $validated['logo_url'] ?? $current['logo_url'];
-        if ($request->hasFile('logo_file')) {
-            $file = $request->file('logo_file');
-            $name = 'logo-' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $name);
-            $logoUrl = asset('themes/aurora/uploads/' . $name);
+    private function storeUpload($file, string $prefix, string $uploadDir, array $allowedExtensions): ?string
+    {
+        $ext = strtolower((string) ($file->guessExtension() ?: $file->getClientOriginalExtension()));
+        if (!in_array($ext, $allowedExtensions, true)) {
+            return null;
         }
 
-        $faviconUrl = $validated['favicon_url'] ?? $current['favicon_url'];
-        if ($request->hasFile('favicon_file')) {
-            $file = $request->file('favicon_file');
-            $name = 'favicon-' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $name);
-            $faviconUrl = asset('themes/aurora/uploads/' . $name);
-        }
+        $name = $prefix . '-' . bin2hex(random_bytes(8)) . '.' . $ext;
+        $file->move($uploadDir, $name);
 
-        $authBgUrl = $validated['auth_background_url'] ?? $current['auth_background_url'];
-        if ($request->hasFile('auth_bg_file')) {
-            $file = $request->file('auth_bg_file');
-            $name = 'auth-bg-' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move($uploadDir, $name);
-            $authBgUrl = asset('themes/aurora/uploads/' . $name);
-        }
+        return asset('themes/aurora/uploads/' . $name);
+    }
 
-        $payload = [
+    private function buildPayload(array $validated, string $logoUrl, string $faviconUrl, string $authBgUrl, bool $cmdkEnabled): array
+    {
+        $defaults = AuroraTheme::defaults();
+
+        return [
             'brand_name' => trim($validated['brand_name']),
             'default_mode' => $validated['default_mode'],
             'layout_mode' => $validated['layout_mode'],
@@ -94,16 +75,71 @@ class AuroraCustomizerController extends Controller
             'auth_headline' => trim($validated['auth_headline']),
             'auth_subtitle' => trim($validated['auth_subtitle']),
             'footer_text' => trim((string) ($validated['footer_text'] ?? '')),
-            'primary_start' => strtoupper($validated['primary_start']),
-            'primary_end' => strtoupper($validated['primary_end']),
-            'accent_color' => strtoupper($validated['accent_color']),
-            'glass_blur' => (int) $validated['glass_blur'],
-            'enable_command_palette' => $request->boolean('enable_command_palette'),
-            'custom_css' => (string) ($validated['custom_css'] ?? ''),
-            'logo_url' => trim((string) $logoUrl),
-            'favicon_url' => trim((string) $faviconUrl),
-            'auth_background_url' => trim((string) $authBgUrl),
+            'primary_start' => AuroraTheme::sanitizeHex($validated['primary_start'], $defaults['primary_start']),
+            'primary_end' => AuroraTheme::sanitizeHex($validated['primary_end'], $defaults['primary_end']),
+            'accent_color' => AuroraTheme::sanitizeHex($validated['accent_color'], $defaults['accent_color']),
+            'glass_blur' => max(0, min(40, (int) $validated['glass_blur'])),
+            'enable_command_palette' => $cmdkEnabled,
+            'custom_css' => AuroraTheme::sanitizeCss((string) ($validated['custom_css'] ?? '')),
+            'logo_url' => AuroraTheme::safeUrl($logoUrl),
+            'favicon_url' => AuroraTheme::safeUrl($faviconUrl),
+            'auth_background_url' => AuroraTheme::safeUrl($authBgUrl),
         ];
+    }
+
+    public function index(): View
+    {
+        $this->authorizeSettings();
+        $settings = AuroraTheme::get();
+
+        return view('admin.aurora.index', compact('settings'));
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $this->authorizeSettings();
+
+        $validated = $request->validate(array_merge($this->baseRules(), [
+            'logo_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp,gif', 'max:4096'],
+            'favicon_file' => ['nullable', 'file', 'mimes:ico,png', 'max:1024'],
+            'auth_bg_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp,gif', 'max:6144'],
+        ]));
+
+        $current = AuroraTheme::get();
+        $uploadDir = public_path('themes/aurora/uploads');
+        File::ensureDirectoryExists($uploadDir);
+
+        $logoUrl = $validated['logo_url'] ?? $current['logo_url'];
+        if ($request->hasFile('logo_file')) {
+            $stored = $this->storeUpload($request->file('logo_file'), 'logo', $uploadDir, self::IMAGE_EXTENSIONS);
+            if ($stored !== null) {
+                $logoUrl = $stored;
+            }
+        }
+
+        $faviconUrl = $validated['favicon_url'] ?? $current['favicon_url'];
+        if ($request->hasFile('favicon_file')) {
+            $stored = $this->storeUpload($request->file('favicon_file'), 'favicon', $uploadDir, self::FAVICON_EXTENSIONS);
+            if ($stored !== null) {
+                $faviconUrl = $stored;
+            }
+        }
+
+        $authBgUrl = $validated['auth_background_url'] ?? $current['auth_background_url'];
+        if ($request->hasFile('auth_bg_file')) {
+            $stored = $this->storeUpload($request->file('auth_bg_file'), 'auth-bg', $uploadDir, self::IMAGE_EXTENSIONS);
+            if ($stored !== null) {
+                $authBgUrl = $stored;
+            }
+        }
+
+        $payload = $this->buildPayload(
+            $validated,
+            (string) $logoUrl,
+            (string) $faviconUrl,
+            (string) $authBgUrl,
+            $request->boolean('enable_command_palette')
+        );
 
         $encoded = json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         if ($encoded === false || File::put($this->configPath(), $encoded) === false) {
@@ -144,9 +180,30 @@ class AuroraCustomizerController extends Controller
                 ->with('error', 'Invalid JSON file. Could not import Aurora settings.');
         }
 
-        $allowed = array_intersect_key($decoded, AuroraTheme::defaults());
-        $merged = array_merge(AuroraTheme::defaults(), $allowed);
-        File::put($this->configPath(), json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        $candidate = array_merge(AuroraTheme::defaults(), array_intersect_key($decoded, AuroraTheme::defaults()));
+        $validator = Validator::make($candidate, $this->baseRules());
+        if ($validator->fails()) {
+            return redirect()
+                ->route('admin.aurora.index')
+                ->withErrors($validator)
+                ->with('error', 'Imported JSON failed Aurora validation.');
+        }
+
+        $validated = $validator->validated();
+        $payload = $this->buildPayload(
+            $validated,
+            (string) ($validated['logo_url'] ?? ''),
+            (string) ($validated['favicon_url'] ?? ''),
+            (string) ($validated['auth_background_url'] ?? ''),
+            (bool) ($candidate['enable_command_palette'] ?? true)
+        );
+
+        $encoded = json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        if ($encoded === false || File::put($this->configPath(), $encoded) === false) {
+            return redirect()
+                ->route('admin.aurora.index')
+                ->with('error', 'Failed to write imported Aurora settings.');
+        }
 
         return redirect()
             ->route('admin.aurora.index')

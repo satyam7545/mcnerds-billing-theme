@@ -13,6 +13,7 @@ SUDO=""
 if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
   SUDO="sudo"
 fi
+AS_WWW="sudo -u www-data HOME=/tmp"
 
 echo "==> Installing McNerds Aurora into ${CTRLPANEL_DIR}..."
 
@@ -29,7 +30,7 @@ ${SUDO} cp "${SCRIPT_DIR}/overlay/app/Support/AuroraTheme.php" \
   "${CTRLPANEL_DIR}/app/Support/AuroraTheme.php"
 ${SUDO} cp "${SCRIPT_DIR}/overlay/routes/aurora.php" "${CTRLPANEL_DIR}/routes/aurora.php"
 
-${SUDO} -u www-data php -r '
+${AS_WWW} php -r '
 require $argv[1] . "/vendor/autoload.php";
 $app = require $argv[1] . "/bootstrap/app.php";
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -60,9 +61,9 @@ ${SUDO} chown -R www-data:www-data \
   "${CTRLPANEL_DIR}/routes/aurora.php" \
   "${CTRLPANEL_DIR}/storage"
 
-${SUDO} -u www-data php "${CTRLPANEL_DIR}/artisan" view:clear
-${SUDO} -u www-data php "${CTRLPANEL_DIR}/artisan" config:clear
-${SUDO} -u www-data php "${CTRLPANEL_DIR}/artisan" route:clear
-${SUDO} -u www-data php "${CTRLPANEL_DIR}/artisan" cache:clear
+${AS_WWW} php "${CTRLPANEL_DIR}/artisan" view:clear
+${AS_WWW} php "${CTRLPANEL_DIR}/artisan" config:clear
+${AS_WWW} php "${CTRLPANEL_DIR}/artisan" route:clear
+${AS_WWW} php "${CTRLPANEL_DIR}/artisan" cache:clear
 
 echo "==> McNerds Aurora installed and activated."

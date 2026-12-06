@@ -3,14 +3,15 @@
    ========================================================================== */
 
 :root {
-  --aurora-canvas: #090817;
-  --aurora-canvas-glow-1: rgba(124, 58, 237, 0.20);
-  --aurora-canvas-glow-2: rgba(34, 211, 238, 0.12);
-  --aurora-surface: rgba(22, 19, 44, 0.74);
-  --aurora-surface-solid: #16132c;
-  --aurora-surface-elevated: rgba(29, 25, 58, 0.88);
+  --aurora-canvas: #070614;
+  --aurora-canvas-glow-1: rgba(124, 58, 237, 0.34);
+  --aurora-canvas-glow-2: rgba(6, 182, 212, 0.24);
+  --aurora-canvas-glow-3: rgba(99, 102, 241, 0.12);
+  --aurora-surface: rgba(15, 13, 33, 0.74);
+  --aurora-surface-solid: #0f0d21;
+  --aurora-surface-elevated: rgba(21, 18, 46, 0.90);
   --aurora-surface-subtle: rgba(138, 133, 181, 0.08);
-  --aurora-blur: 18px;
+  --aurora-blur: 20px;
   --aurora-border: rgba(138, 133, 181, 0.16);
   --aurora-border-strong: rgba(138, 133, 181, 0.30);
 
@@ -44,8 +45,9 @@
 
 html[data-aurora-theme="light"] {
   --aurora-canvas: #F4F5FB;
-  --aurora-canvas-glow-1: rgba(124, 58, 237, 0.10);
-  --aurora-canvas-glow-2: rgba(8, 145, 178, 0.08);
+  --aurora-canvas-glow-1: rgba(124, 58, 237, 0.12);
+  --aurora-canvas-glow-2: rgba(8, 145, 178, 0.10);
+  --aurora-canvas-glow-3: rgba(99, 102, 241, 0.05);
   --aurora-surface: rgba(255, 255, 255, 0.84);
   --aurora-surface-solid: #ffffff;
   --aurora-surface-elevated: rgba(255, 255, 255, 0.96);
@@ -217,13 +219,60 @@ a:hover {
 }
 
 .nav-sidebar .nav-item > .nav-link.active {
-  background: var(--aurora-primary-gradient) !important;
-  color: #ffffff !important;
-  box-shadow: 0 8px 22px -10px rgba(124, 58, 237, 0.75);
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.20) 0%, rgba(124, 58, 237, 0.14) 100%) !important;
+  border: 1px solid rgba(34, 211, 238, 0.38) !important;
+  color: var(--aurora-text) !important;
+  font-weight: 600;
+  box-shadow: 0 8px 24px -10px rgba(34, 211, 238, 0.48);
 }
 
 .nav-sidebar .nav-item > .nav-link.active i {
-  color: #ffffff !important;
+  color: var(--aurora-accent) !important;
+}
+
+/* Floating Detached Glass Sidebar & Header on Desktop */
+@media (min-width: 992px) {
+  body.aurora-layout-sidebar .main-sidebar {
+    position: fixed !important;
+    top: 14px !important;
+    left: 14px !important;
+    bottom: 14px !important;
+    height: calc(100vh - 28px) !important;
+    border: 1px solid var(--aurora-border-strong) !important;
+    border-radius: 16px !important;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--aurora-shadow) !important;
+  }
+
+  body.aurora-layout-sidebar .main-header.navbar {
+    margin: 14px 18px 4px calc(250px + 28px) !important;
+    border: 1px solid var(--aurora-border) !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 30px -16px rgba(4, 3, 14, 0.65) !important;
+    transition: margin-left 0.3s ease-in-out;
+  }
+
+  body.aurora-layout-sidebar .content-wrapper,
+  body.aurora-layout-sidebar .main-footer {
+    margin-left: calc(250px + 28px) !important;
+    transition: margin-left 0.3s ease-in-out;
+  }
+
+  body.aurora-layout-sidebar.sidebar-collapse .main-header.navbar {
+    margin-left: calc(4.6rem + 28px) !important;
+  }
+
+  body.aurora-layout-sidebar.sidebar-collapse .content-wrapper,
+  body.aurora-layout-sidebar.sidebar-collapse .main-footer {
+    margin-left: calc(4.6rem + 28px) !important;
+  }
+
+  body.aurora-layout-sidebar .main-footer {
+    margin-right: 18px;
+    margin-bottom: 14px;
+    border: 1px solid var(--aurora-border) !important;
+    border-radius: 14px;
+  }
 }
 
 /* Cards, Info Boxes, Callouts */
@@ -236,7 +285,7 @@ a:hover {
   -webkit-backdrop-filter: blur(var(--aurora-blur));
   border: 1px solid var(--aurora-border) !important;
   border-radius: var(--aurora-radius-card) !important;
-  box-shadow: var(--aurora-shadow) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--aurora-shadow) !important;
   color: var(--aurora-text) !important;
 }
 
@@ -978,15 +1027,85 @@ body.register-page {
   -webkit-backdrop-filter: blur(var(--aurora-blur));
   border: 1px solid var(--aurora-border);
   border-radius: var(--aurora-radius-card);
-  padding: 1.15rem 1.25rem;
-  box-shadow: var(--aurora-shadow);
+  padding: 1.1rem 1.25rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--aurora-shadow);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.aurora-metric-card:hover {
+  border-color: rgba(34, 211, 238, 0.30);
+}
+
+.aurora-metric-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 0.45rem;
+}
+
+.aurora-metric-card__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.aurora-metric-card__icon--violet {
+  background: rgba(124, 58, 237, 0.18);
+  color: #C4B5FD;
+  border: 1px solid rgba(124, 58, 237, 0.34);
+}
+
+.aurora-metric-card__icon--cyan {
+  background: rgba(34, 211, 238, 0.16);
+  color: var(--aurora-accent);
+  border: 1px solid rgba(34, 211, 238, 0.34);
+}
+
+.aurora-metric-card__icon--indigo {
+  background: rgba(99, 102, 241, 0.18);
+  color: #A5B4FC;
+  border: 1px solid rgba(99, 102, 241, 0.34);
+}
+
+.aurora-metric-card__icon--emerald {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.34);
 }
 
 .aurora-metric-card__label {
   color: var(--aurora-text-muted);
   font-size: 0.82rem;
   font-weight: 500;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0;
+}
+
+.aurora-motd-body img,
+.aurora-motd-body svg {
+  max-height: 76px;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 0.75rem;
+}
+
+.aurora-motd-body h1,
+.aurora-motd-body h2 {
+  font-size: 1.45rem !important;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.aurora-motd-body p {
+  color: var(--aurora-text-secondary);
+  margin-bottom: 0.5rem;
 }
 
 .aurora-metric-card__value {
@@ -1124,8 +1243,9 @@ body.dark-mode {
 body,
 body.dark-mode {
   background-image:
-    radial-gradient(880px 500px at 14% -6%, rgba(124, 58, 237, 0.14), transparent 62%),
-    radial-gradient(720px 440px at 88% 4%, rgba(34, 211, 238, 0.06), transparent 60%) !important;
+    radial-gradient(960px 560px at 10% -8%, var(--aurora-canvas-glow-1), transparent 62%),
+    radial-gradient(840px 520px at 92% -4%, var(--aurora-canvas-glow-2), transparent 58%),
+    radial-gradient(720px 420px at 52% 102%, var(--aurora-canvas-glow-3), transparent 64%) !important;
   background-attachment: fixed !important;
 }
 
@@ -1465,6 +1585,28 @@ div.dataTables_processing {
 .nav-pills .show > .nav-link {
   background: var(--aurora-primary-gradient) !important;
   color: #ffffff !important;
+}
+
+.nav-tabs {
+  border-bottom: 1px solid var(--aurora-border) !important;
+}
+
+.nav-tabs .nav-link {
+  color: var(--aurora-text-muted) !important;
+  border: 1px solid transparent !important;
+  border-top-left-radius: var(--aurora-radius-control) !important;
+  border-top-right-radius: var(--aurora-radius-control) !important;
+}
+
+.nav-tabs .nav-link:hover {
+  color: var(--aurora-text) !important;
+  border-color: var(--aurora-border) var(--aurora-border) transparent !important;
+}
+
+.nav-tabs .nav-link.active {
+  background: var(--aurora-surface-elevated) !important;
+  color: var(--aurora-text) !important;
+  border-color: var(--aurora-border) var(--aurora-border) transparent !important;
 }
 
 .info-box .info-box-icon.bg-info,

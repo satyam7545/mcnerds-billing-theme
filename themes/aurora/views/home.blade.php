@@ -36,25 +36,37 @@
             <!-- 4-Card Metric Grid -->
             <div class="aurora-metrics-grid">
                 <div class="aurora-metric-card">
-                    <div class="aurora-metric-card__label">{{ __('Servers') }}</div>
+                    <div class="aurora-metric-card__head">
+                        <div class="aurora-metric-card__label">{{ __('Servers') }}</div>
+                        <span class="aurora-metric-card__icon aurora-metric-card__icon--violet" aria-hidden="true"><i class="fas fa-server"></i></span>
+                    </div>
                     <div class="aurora-metric-card__value">{{ Auth::user()->servers()->count() }}</div>
                     <div class="aurora-metric-card__sub">{{ __('of :limit slots', ['limit' => Auth::user()->server_limit]) }}</div>
                 </div>
 
                 <div class="aurora-metric-card">
-                    <div class="aurora-metric-card__label">{{ $general_settings->credits_display_name }}</div>
+                    <div class="aurora-metric-card__head">
+                        <div class="aurora-metric-card__label">{{ $general_settings->credits_display_name }}</div>
+                        <span class="aurora-metric-card__icon aurora-metric-card__icon--cyan" aria-hidden="true"><i class="fas fa-coins"></i></span>
+                    </div>
                     <div class="aurora-metric-card__value">{{ Currency::formatForDisplay(Auth::user()->credits) }}</div>
                     <div class="aurora-metric-card__sub">{{ __('Available balance') }}</div>
                 </div>
 
                 <div class="aurora-metric-card">
-                    <div class="aurora-metric-card__label">{{ __('Monthly use') }}</div>
+                    <div class="aurora-metric-card__head">
+                        <div class="aurora-metric-card__label">{{ __('Monthly use') }}</div>
+                        <span class="aurora-metric-card__icon aurora-metric-card__icon--indigo" aria-hidden="true"><i class="fas fa-chart-line"></i></span>
+                    </div>
                     <div class="aurora-metric-card__value">{{ Currency::formatForDisplay($usage ?? 0) }}</div>
                     <div class="aurora-metric-card__sub">{{ $general_settings->credits_display_name }}</div>
                 </div>
 
                 <div class="aurora-metric-card">
-                    <div class="aurora-metric-card__label">{{ __('Runway') }}</div>
+                    <div class="aurora-metric-card__head">
+                        <div class="aurora-metric-card__label">{{ __('Runway') }}</div>
+                        <span class="aurora-metric-card__icon aurora-metric-card__icon--emerald" aria-hidden="true"><i class="fas fa-hourglass-half"></i></span>
+                    </div>
                     @if ($credits > 10 && $usage > 0 && isset($timeLeft))
                         <div class="aurora-metric-card__value">{{ $timeLeft['value'] }} <span class="small font-weight-normal text-muted">{{ $timeLeft['unit'] }}</span></div>
                         <div class="aurora-metric-card__sub">{{ $timeLeft['message'] }}</div>
@@ -72,7 +84,7 @@
                             <div class="card-header">
                                 <h3 class="card-title"><i class="mr-2 fas fa-bullhorn"></i>{{ $auroraSettings['brand_name'] }}</h3>
                             </div>
-                            <div class="card-body">
+                            <div class="card-body aurora-motd-body">
                                 {!! $website_settings->motd_message !!}
                             </div>
                         </div>
